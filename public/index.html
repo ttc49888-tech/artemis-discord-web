@@ -1,0 +1,2401 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARTEMIS — Discord Member Portal</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #141518;
+      --bg-navbar: #1d1f24;
+      --bg-panel: #222429;
+      --bg-panel-deep: #1b1d21;
+      --bg-card: #27292f;
+      --bg-card-hover: #2d3037;
+      --bg-input: #1b1d21;
+      --border: #32353d;
+      --border-strong: #40444f;
+      --text-main: #f3f4f6;
+      --text-sub: #a1a6b3;
+      --text-muted: #767b87;
+      --crimson: #dc2626;
+      --crimson-soft: rgba(220, 38, 38, 0.16);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --blue: #3b82f6;
+      --blue-soft: rgba(59, 130, 246, 0.16);
+      --radius-lg: 12px;
+      --radius-md: 9px;
+      --radius-sm: 6px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Noto Sans Thai', 'Inter', 'Segoe UI', Tahoma, sans-serif;
+      background-color: var(--bg-page);
+      background-image:
+        radial-gradient(ellipse 680px 300px at 8% -40px, rgba(185, 28, 28, 0.16), transparent 70%),
+        radial-gradient(ellipse 520px 260px at 90% 10%, rgba(55, 65, 81, 0.12), transparent 70%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #373a43; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4a4e59; }
+
+    /* Top Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(26, 28, 33, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .navbar-inner {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 0 22px;
+      height: 66px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-right: 18px;
+      border-right: 1px solid var(--border);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+      mix-blend-mode: lighten;
+      filter: drop-shadow(0 0 8px rgba(220, 38, 38, 0.35));
+    }
+    .brand-text-wrap { display: flex; flex-direction: column; line-height: 1.1; }
+    .brand-title {
+      font-family: 'Inter', 'Noto Sans Thai', sans-serif;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #ffffff;
+    }
+    .brand-sub {
+      font-family: 'Inter', sans-serif;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+    .nav-tab {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      color: var(--text-sub);
+      border: none;
+      padding: 9px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-tab:hover { color: #ffffff; background: rgba(255, 255, 255, 0.05); }
+    .nav-tab.active {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .nav-tab.active::after {
+      content: '';
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: -11px;
+      height: 2px;
+      background: #e5e7eb;
+      border-radius: 2px;
+    }
+    .nav-tab svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .nav-tab .tab-icon-amber { color: var(--amber); }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(34, 197, 94, 0.11);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #bbf7d0;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .status-pill.offline {
+      background: rgba(220, 38, 38, 0.12);
+      border-color: rgba(220, 38, 38, 0.4);
+      color: #fecaca;
+    }
+    .status-pill.connecting {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.75);
+    }
+    .status-pill.offline .status-dot { background: var(--crimson); box-shadow: 0 0 8px rgba(220, 38, 38, 0.7); }
+    .status-pill.connecting .status-dot { background: var(--amber); box-shadow: 0 0 8px rgba(245, 158, 11, 0.7); }
+
+    .admin-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .admin-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #2f333b;
+      border: 1px solid #454a56;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .admin-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Main Container */
+    .container {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 20px 22px 34px;
+    }
+
+    /* File protocol hint */
+    .file-mode-banner {
+      display: none;
+      margin-bottom: 14px;
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      font-size: 13px;
+    }
+
+    /* Server Banner Card */
+    .server-banner {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 18px;
+      background:
+        radial-gradient(circle at 7% 50%, rgba(185, 28, 28, 0.2), transparent 34%),
+        linear-gradient(135deg, #222429 0%, #1c1e23 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+    .banner-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      min-width: 0;
+    }
+    .banner-logo-frame {
+      width: 78px;
+      height: 78px;
+      border-radius: 14px;
+      background: #060608;
+      border: 1.5px solid rgba(220, 38, 38, 0.6);
+      box-shadow: 0 0 22px rgba(220, 38, 38, 0.22), inset 0 0 12px rgba(220, 38, 38, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      flex-shrink: 0;
+    }
+    .banner-logo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 10px;
+    }
+    .banner-info { min-width: 0; }
+    .banner-title-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .banner-title {
+      font-family: 'Inter', 'Noto Sans Thai', sans-serif;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+    }
+    .banner-server-id {
+      font-family: 'Inter', monospace;
+      font-size: 12.5px;
+      color: var(--text-sub);
+      margin-top: 3px;
+    }
+    .banner-stats {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 10px;
+      font-size: 13px;
+      color: #d1d5db;
+    }
+    .stat-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .stat-sep { color: #3f434e; }
+    .stat-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+    .stat-item svg { width: 14px; height: 14px; color: var(--text-sub); }
+    .banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      background: #2f323a;
+      color: #f3f4f6;
+      border: 1px solid #434753;
+      border-radius: var(--radius-md);
+      padding: 9px 15px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+    .btn:hover { background: #383c46; border-color: #555a68; }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+    .btn-block { width: 100%; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 7px; }
+    .btn-crimson {
+      background: rgba(220, 38, 38, 0.18);
+      border-color: rgba(220, 38, 38, 0.55);
+      color: #fecaca;
+    }
+    .btn-crimson:hover { background: rgba(220, 38, 38, 0.28); border-color: rgba(239, 68, 68, 0.75); }
+    .btn-success {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #bbf7d0;
+    }
+    .btn-success:hover { background: rgba(34, 197, 94, 0.25); }
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-sub);
+    }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
+    .spin svg { animation: spin 0.9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    input[type="text"],
+    input[type="time"],
+    input[type="datetime-local"],
+    select,
+    textarea {
+      background: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 9px 12px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: #6b7280;
+    }
+    .search-wrap {
+      position: relative;
+      width: 100%;
+    }
+    .search-wrap svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px;
+      height: 15px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .search-wrap input {
+      width: 100%;
+      padding-left: 34px;
+    }
+
+    /* Tab Panels */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ==================== 3-COLUMN DASHBOARD (Matches Mockup) ==================== */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: minmax(300px, 1.05fr) minmax(300px, 0.95fr) minmax(330px, 1.15fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+    @media (max-width: 1180px) {
+      .dashboard-grid { grid-template-columns: 1fr 1fr; }
+      .panel-attendance-col { grid-column: 1 / -1; }
+    }
+    @media (max-width: 780px) {
+      .dashboard-grid { grid-template-columns: 1fr; }
+      .navbar-inner { height: auto; padding: 10px 16px; flex-wrap: wrap; }
+      .brand { border-right: none; padding-right: 0; }
+      .nav-tab.active::after { display: none; }
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      min-height: 540px;
+    }
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .panel-title svg { width: 18px; height: 18px; color: #d1d5db; flex-shrink: 0; }
+    .panel-title svg.amber { color: var(--amber); }
+    .panel-sub {
+      font-size: 12.5px;
+      color: var(--text-sub);
+      margin-top: -8px;
+      margin-bottom: 12px;
+    }
+
+    /* Column 1: Member List */
+    .filter-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+      margin-bottom: 12px;
+    }
+    .member-list-scroll {
+      flex: 1;
+      max-height: 495px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+    }
+    .member-card {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      background: var(--bg-card);
+      border: 1px solid #30333b;
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      cursor: grab;
+      transition: background 0.14s, border-color 0.14s, opacity 0.14s;
+    }
+    .member-card:hover {
+      background: var(--bg-card-hover);
+      border-color: #4b505d;
+    }
+    .member-card:active { cursor: grabbing; }
+    .member-card.is-checked { opacity: 0.58; }
+
+    .avatar-wrap {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+    }
+    .avatar-wrap img {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #17191d;
+    }
+    .member-status-dot {
+      position: absolute;
+      right: -1px;
+      bottom: -1px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 2px solid var(--bg-card);
+      background: #6b7280;
+    }
+    .member-status-dot.online { background: var(--green); }
+    .member-status-dot.idle { background: var(--amber); }
+    .member-status-dot.dnd { background: #ef4444; }
+
+    .member-meta { flex: 1; min-width: 0; }
+    .member-name-row { display: flex; align-items: center; gap: 5px; }
+    .member-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #f3f4f6;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bot-chip {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: #5865f2;
+      color: #fff;
+      letter-spacing: 0.04em;
+    }
+    .member-username {
+      font-size: 11.5px;
+      color: var(--text-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .member-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .role-badge {
+      font-family: 'Inter', 'Noto Sans Thai', sans-serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: #363941;
+      color: #e5e7eb;
+      border: 1px solid #484c57;
+      text-transform: uppercase;
+      max-width: 102px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .role-badge.role-admin {
+      background: #472024;
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+    .role-badge.role-mod {
+      background: #1d314d;
+      color: #93c5fd;
+      border-color: rgba(59, 130, 246, 0.45);
+    }
+    .quick-add-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #86efac;
+      font-size: 15px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .quick-add-btn:hover { background: rgba(34, 197, 94, 0.28); }
+    .quick-checked-icon {
+      color: #4ade80;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(34, 197, 94, 0.12);
+    }
+
+    /* Column 2: Airdrop Event Panel */
+    .countdown-box {
+      background: var(--bg-panel-deep);
+      border: 1px solid #2e3139;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .countdown-label {
+      font-size: 16px;
+      font-weight: 700;
+      color: #f9fafb;
+    }
+    .countdown-value {
+      font-family: 'Inter', monospace;
+      font-size: 20px;
+      font-weight: 800;
+      color: #fbbf24;
+      letter-spacing: 0.04em;
+    }
+
+    .event-highlight-card {
+      background: var(--bg-card);
+      border: 1px solid #353841;
+      border-radius: var(--radius-md);
+      padding: 14px 15px;
+      margin-bottom: 12px;
+    }
+    .event-highlight-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #f9fafb;
+      margin-bottom: 4px;
+    }
+    .event-highlight-desc {
+      font-size: 12.5px;
+      color: var(--text-sub);
+    }
+    .event-mini-list {
+      flex: 1;
+      max-height: 225px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding-right: 2px;
+    }
+    .event-mini-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #1d1f24;
+      border: 1px solid #2d3038;
+      border-left: 3px solid var(--amber);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+    }
+    .event-mini-item.disabled { opacity: 0.5; border-left-color: #6b7280; }
+    .event-mini-time {
+      font-family: 'Inter', monospace;
+      font-weight: 700;
+      color: #fbbf24;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .event-mini-info { flex: 1; min-width: 0; }
+    .event-mini-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 600;
+    }
+    .event-mini-sub { font-size: 11px; color: var(--text-muted); }
+
+    .event-meta-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+      padding: 10px 2px;
+      border-top: 1px solid #2e3139;
+    }
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #e5e7eb;
+      cursor: pointer;
+      user-select: none;
+    }
+    .checkbox-label input {
+      width: 15px;
+      height: 15px;
+      accent-color: #3b82f6;
+      cursor: pointer;
+    }
+    .channel-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      color: #d1d5db;
+    }
+    .channel-hint svg { width: 15px; height: 15px; color: var(--text-sub); }
+    .channel-hint code {
+      font-family: 'Inter', monospace;
+      color: #fbbf24;
+      font-size: 12px;
+    }
+    .panel-footer-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    /* Column 3: Attendance Slots */
+    .att-slots-scroll {
+      flex: 1;
+      max-height: 495px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-panel-deep);
+      margin-bottom: 14px;
+    }
+    table.slot-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    table.slot-table tr {
+      border-bottom: 1px solid #2b2e36;
+      transition: background 0.12s;
+    }
+    table.slot-table tr:last-child { border-bottom: none; }
+    table.slot-table td {
+      padding: 7px 10px;
+      font-size: 12.5px;
+      vertical-align: middle;
+      height: 36px;
+    }
+    .slot-num-cell {
+      width: 38px;
+      text-align: center;
+      color: var(--text-sub);
+      font-family: 'Inter', monospace;
+      font-size: 12px;
+      border-right: 1px solid #2b2e36;
+      user-select: none;
+    }
+    .slot-empty-text {
+      color: var(--text-muted);
+      text-align: center;
+      font-size: 12px;
+    }
+    .slot-filled {
+      background: rgba(255, 255, 255, 0.03);
+      cursor: grab;
+    }
+    .slot-filled:hover { background: rgba(255, 255, 255, 0.06); }
+    .slot-filled-name {
+      color: #f3f4f6;
+      font-weight: 600;
+    }
+    .slot-filled-user {
+      color: var(--text-sub);
+      font-weight: 400;
+      font-size: 12px;
+    }
+    .slot-time-cell {
+      width: 72px;
+      text-align: right;
+      font-family: 'Inter', monospace;
+      font-size: 11.5px;
+      color: var(--text-sub);
+      white-space: nowrap;
+    }
+    .slot-del-cell {
+      width: 32px;
+      text-align: center;
+    }
+    .slot-remove-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 13px;
+      cursor: pointer;
+      padding: 2px 5px;
+      border-radius: 4px;
+      transition: color 0.12s, background 0.12s;
+    }
+    .slot-remove-btn:hover { color: #f87171; background: rgba(239, 68, 68, 0.15); }
+    .slot-row.drag-over td {
+      background: rgba(220, 38, 38, 0.18) !important;
+      color: #fecaca !important;
+    }
+
+    /* ==================== DEDICATED TABS ==================== */
+    .full-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      margin-bottom: 16px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+    .field input, .field select, .field textarea { width: 100%; }
+    .event-list-full { display: flex; flex-direction: column; gap: 10px; }
+    .event-row-full {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--bg-panel-deep);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--amber);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+    .event-row-full.disabled { opacity: 0.55; border-left-color: #6b7280; }
+    .time-pill-lg {
+      font-family: 'Inter', monospace;
+      font-size: 17px;
+      font-weight: 800;
+      color: #fbbf24;
+      background: var(--amber-soft);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 6px 12px;
+      border-radius: 8px;
+      min-width: 96px;
+      text-align: center;
+    }
+
+    /* Full Attendance Split */
+    .att-split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .att-split-grid { grid-template-columns: 1fr; }
+    }
+    .att-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+      margin-bottom: 16px;
+    }
+
+    /* Settings Stats Grid */
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .metric-card {
+      background: var(--bg-panel-deep);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+    .metric-label { font-size: 12px; color: var(--text-sub); margin-bottom: 4px; }
+    .metric-val { font-size: 16px; font-weight: 700; color: #f9fafb; }
+
+    /* Empty / Loading State */
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-sub);
+      font-size: 13px;
+    }
+    .empty-state.error { color: #fca5a5; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .modal-head h3 { font-size: 17px; font-weight: 700; }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 999;
+      background: #1f2937;
+      color: #f9fafb;
+      border: 1px solid rgba(34, 197, 94, 0.5);
+      border-left: 4px solid var(--green);
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.error { border-color: rgba(239, 68, 68, 0.55); border-left-color: #ef4444; color: #fecaca; }
+
+    .mini-icon-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      justify-content: flex-end;
+    }
+  </style>
+</head>
+<body>
+  <!-- TOP NAVBAR -->
+  <header class="navbar">
+    <div class="navbar-inner">
+      <div class="brand" onclick="switchTab('members')">
+        <img class="brand-logo" src="assets/logo-nav.png" alt="Artemis Logo" />
+        <div class="brand-text-wrap">
+          <span class="brand-title">ARTEMIS</span>
+          <span class="brand-sub">DISCORD MEMBER PORTAL</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="เมนูหลัก">
+        <button class="nav-tab active" data-tab="members" onclick="switchTab('members')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          รายชื่อสมาชิก
+        </button>
+        <button class="nav-tab" data-tab="events" onclick="switchTab('events')">
+          <svg class="tab-icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a8 8 0 0 0-8 8h16a8 8 0 0 0-8-8Z"/><path d="m4 10 8 8 8-8"/><path d="M12 18v4"/></svg>
+          ประกาศเวลากิจกรรม
+        </button>
+        <button class="nav-tab" data-tab="attendance" onclick="switchTab('attendance')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+          เช็คชื่อ (Drag &amp; Drop)
+        </button>
+        <button class="nav-tab" data-tab="settings" onclick="switchTab('settings')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          ตั้งค่าบอท
+        </button>
+      </nav>
+
+      <div class="nav-right">
+        <div id="botStatusPill" class="status-pill connecting">
+          <span id="botStatusText">กำลังเชื่อมต่อ</span>
+          <span class="status-dot"></span>
+        </div>
+        <div class="admin-badge">
+          <div class="admin-avatar" id="adminAvatarBox">
+            <img src="assets/logo.png" alt="Admin" />
+          </div>
+          <span>Admin</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="fileModeBanner" class="file-mode-banner">
+      ⚠️ คุณเปิดไฟล์ HTML โดยตรง (<code>file://</code>) — กรุณารัน <code>npm install</code> และ <code>npm start</code> แล้วเปิดที่ <code>http://localhost:3000</code> เพื่อให้เว็บเชื่อมต่อ Discord Bot และดึงรายชื่อสมาชิกจริง
+    </div>
+
+    <!-- SERVER BANNER CARD -->
+    <section class="server-banner">
+      <div class="banner-left">
+        <div class="banner-logo-frame">
+          <img src="assets/logo.png" alt="Artemis Server Logo" />
+        </div>
+        <div class="banner-info">
+          <div class="banner-title-row">
+            <h1 class="banner-title" id="bannerServerName">ARTEMIS DISCORD SERVER</h1>
+            <select id="guildSelect" style="display:none; padding:5px 10px; font-size:12px;" onchange="onGuildChange()"></select>
+          </div>
+          <div class="banner-server-id">Server ID: <span id="bannerServerId">-</span></div>
+          <div class="banner-stats">
+            <span class="stat-item"><span class="stat-dot"></span>ออนไลน์: <strong id="statOnline">0</strong></span>
+            <span class="stat-sep">|</span>
+            <span class="stat-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+              สมาชิกทั้งหมด: <strong id="statTotal">0</strong>
+            </span>
+            <span class="stat-sep">|</span>
+            <span class="stat-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8.01" y2="16"/><line x1="16" y1="16" x2="16.01" y2="16"/></svg>
+              บอท: <strong id="statBots">0</strong>
+            </span>
+            <span class="stat-sep">|</span>
+            <span class="stat-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+              แจ้งเตือน: <strong id="statChannel">#1583464905770532885</strong>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="banner-actions">
+        <button id="refreshMembersBtn" class="btn" onclick="loadMembers(true)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+          รีเฟรชรายชื่อ
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 1: UNIFIED 3-COLUMN DASHBOARD ==================== -->
+    <section id="tab-members" class="tab-panel active">
+      <div class="dashboard-grid">
+        <!-- LEFT COLUMN: DISCORD MEMBERS (DRAGGABLE) -->
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              รายชื่อสมาชิก Discord
+            </h2>
+          </div>
+
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="dashSearch" placeholder="ค้นหาชื่อ, @username หรือยศ..." oninput="renderDashboardMembers()" />
+          </div>
+
+          <div class="filter-row">
+            <select id="dashTypeFilter" onchange="renderDashboardMembers()">
+              <option value="all">ทั้งหมด (คน+บอท)</option>
+              <option value="human">เฉพาะคน</option>
+              <option value="bot">เฉพาะบอท</option>
+            </select>
+            <select id="dashStatusFilter" onchange="renderDashboardMembers()">
+              <option value="all">ทุกสถานะ</option>
+              <option value="online">ออนไลน์อยู่</option>
+              <option value="offline">ออฟไลน์</option>
+            </select>
+          </div>
+
+          <div id="dashMemberList" class="member-list-scroll">
+            <div class="empty-state">กำลังเชื่อมต่อและดึงรายชื่อสมาชิก...</div>
+          </div>
+        </div>
+
+        <!-- MIDDLE COLUMN: AIRDROP ANNOUNCER -->
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">
+              <svg class="amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a8 8 0 0 0-8 8h16a8 8 0 0 0-8-8Z"/><path d="m4 10 8 8 8-8"/><path d="M12 18v4"/></svg>
+              ประกาศเวลากิจกรรม Airdrop
+            </h2>
+          </div>
+
+          <div class="countdown-box">
+            <span style="font-size:20px;">⏰</span>
+            <span class="countdown-label">นับถอยหลัง:</span>
+            <span id="dashCountdown" class="countdown-value">--:--:--</span>
+          </div>
+
+          <div id="dashNextEventCard" class="event-highlight-card">
+            <div class="event-highlight-title">ยังไม่มีรอบกิจกรรมที่เปิดใช้งาน</div>
+            <div class="event-highlight-desc">กดปุ่ม "+ เพิ่มเวลา" ด้านล่างเพื่อตั้งเวลาประกาศ Airdrop อัตโนมัติ</div>
+          </div>
+
+          <div id="dashEventMiniList" class="event-mini-list"></div>
+
+          <div class="event-meta-row">
+            <label class="checkbox-label">
+              <input type="checkbox" id="dashMentionEveryone" checked onchange="syncDefaultMention()" />
+              แท็ก @everyone
+            </label>
+            <div class="channel-hint">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+              แจ้งเตือนไปยังห้อง: <code id="dashChannelId">#1583464905770532885</code>
+            </div>
+          </div>
+
+          <div class="panel-footer-actions">
+            <button class="btn btn-crimson" onclick="openAddEventModal()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              เพิ่มเวลา
+            </button>
+            <button class="btn" onclick="testNextOrDefaultEvent()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              ทดสอบส่งข้อความ
+            </button>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: ATTENDANCE SLOTS (DRAG & DROP TARGET) -->
+        <div class="panel panel-attendance-col" ondragover="onBoardDragOver(event)" ondrop="onBoardDrop(event)">
+          <div class="panel-header">
+            <h2 class="panel-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+              ตารางเช็คชื่อ (ลากวางจากซ้ายมาขวา)
+            </h2>
+          </div>
+          <div class="panel-sub">
+            เช็คชื่อแล้ว <strong id="dashAttCount" style="color:#4ade80;">0</strong> / <span id="dashAttTotal">15</span> ช่อง
+          </div>
+
+          <div class="att-slots-scroll">
+            <table class="slot-table">
+              <tbody id="dashSlotBody"></tbody>
+            </table>
+          </div>
+
+          <div class="panel-footer-actions">
+            <button class="btn btn-success" onclick="sendAttendanceToDiscord()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              ส่งสรุปเข้า Discord
+            </button>
+            <button class="btn" onclick="addEmptySlots(5)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              เพิ่ม 5 ช่องว่าง
+            </button>
+          </div>
+          <div class="mini-icon-row">
+            <button class="btn btn-ghost btn-sm" onclick="copyAttendanceList()">คัดลอกรายชื่อ</button>
+            <button class="btn btn-ghost btn-sm" style="color:#fca5a5;" onclick="clearAttendance()">ล้างตาราง</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: FULL EVENT SCHEDULER ==================== -->
+    <section id="tab-events" class="tab-panel">
+      <div class="full-box">
+        <div class="panel-header" style="margin-bottom:16px;">
+          <div>
+            <h2 class="panel-title">
+              <svg class="amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a8 8 0 0 0-8 8h16a8 8 0 0 0-8-8Z"/><path d="m4 10 8 8 8-8"/><path d="M12 18v4"/></svg>
+              ตั้งเวลาประกาศกิจกรรม Airdrop
+            </h2>
+            <p style="font-size:13px; color:var(--text-sub); margin-top:4px;">
+              เวลาอ้างอิงประเทศไทย (Asia/Bangkok) — ปัจจุบัน: <strong id="fullClock" style="color:#fbbf24; font-family:Inter,monospace;">--:--:--</strong>
+            </p>
+          </div>
+          <div class="countdown-box" style="margin:0; padding:10px 16px;">
+            <span style="font-size:13px; color:var(--text-sub);">รอบถัดไปใน:</span>
+            <span id="fullCountdown" class="countdown-value" style="font-size:17px;">--:--:--</span>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>ชื่อกิจกรรม</label>
+            <input type="text" id="evtTitle" value="กิจกรรม Airdrop" />
+          </div>
+          <div class="field">
+            <label>ห้อง Discord (Channel ID)</label>
+            <input type="text" id="evtChannelId" value="1583464905770532885" />
+          </div>
+          <div class="field">
+            <label>ข้อความประกาศ</label>
+            <input type="text" id="evtMessage" value="ได้เวลากิจกรรม Airdrop แล้ว! เตรียมตัวเข้าร่วมได้เลย" />
+          </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px; background:var(--bg-panel-deep); padding:14px; border:1px dashed var(--border-strong); border-radius:var(--radius-md);">
+          <div class="field" style="min-width:190px;">
+            <label>รูปแบบ</label>
+            <select id="evtMode" onchange="toggleInlineEventMode()">
+              <option value="daily">ทุกวัน (ระบุเวลา)</option>
+              <option value="once">ครั้งเดียว (วันและเวลา)</option>
+            </select>
+          </div>
+          <div class="field" id="evtDailyWrap" style="min-width:140px;">
+            <label>เวลา (24 ชม.)</label>
+            <input type="time" id="evtTime" value="20:00" />
+          </div>
+          <div class="field" id="evtOnceWrap" style="display:none; min-width:210px;">
+            <label>วันและเวลา</label>
+            <input type="datetime-local" id="evtDatetime" />
+          </div>
+          <label class="checkbox-label" style="padding-bottom:9px;">
+            <input type="checkbox" id="evtMentionEveryone" checked />
+            แท็ก @everyone
+          </label>
+          <button class="btn btn-crimson" onclick="submitInlineEvent()" style="padding:10px 20px;">+ เพิ่มเวลา</button>
+        </div>
+      </div>
+
+      <div class="full-box">
+        <div class="panel-header">
+          <h2 class="panel-title">รายการเวลาที่ตั้งไว้ทั้งหมด (<span id="fullEventCount">0</span>)</h2>
+          <button class="btn btn-sm" onclick="loadEvents()">รีเฟรชรายการ</button>
+        </div>
+        <div id="fullEventList" class="event-list-full">
+          <div class="empty-state">ยังไม่มีรายการเวลากิจกรรม</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: FULL ATTENDANCE DRAG & DROP ==================== -->
+    <section id="tab-attendance" class="tab-panel">
+      <div class="att-toolbar">
+        <div style="display:flex; align-items:center; gap:10px; flex:1; min-width:240px; flex-wrap:wrap;">
+          <strong style="font-size:13.5px;">หัวข้อเช็คชื่อ:</strong>
+          <input type="text" id="attTitle" value="เช็คชื่อกิจกรรม Airdrop" style="width:280px; max-width:100%; font-weight:600;" onchange="saveAttendance()" />
+          <span style="font-size:13px; color:var(--text-sub);">
+            เช็คแล้ว <strong id="fullAttCount" style="color:#4ade80;">0</strong> / <span id="fullAttTotal">15</span> ช่อง
+          </span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-sm" onclick="addEmptySlots(5)">+ เพิ่ม 5 ช่องว่าง</button>
+          <button class="btn btn-sm" onclick="copyAttendanceList()">คัดลอกรายชื่อ</button>
+          <button class="btn btn-success btn-sm" onclick="sendAttendanceToDiscord()">ส่งสรุปเข้า Discord</button>
+          <button class="btn btn-crimson btn-sm" onclick="clearAttendance()">ล้างตาราง</button>
+        </div>
+      </div>
+
+      <div class="att-split-grid">
+        <div class="panel" style="min-height:560px;">
+          <div class="panel-header">
+            <h2 class="panel-title">รายชื่อคนใน Discord</h2>
+            <span id="fullLeftCount" style="font-size:12.5px; color:var(--text-sub);">0 คน</span>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:12px;">
+            <div class="search-wrap" style="flex:1; min-width:180px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="text" id="attSearch" placeholder="ค้นหาชื่อใน Discord..." oninput="renderFullAttendanceLeft()" />
+            </div>
+            <label class="checkbox-label"><input type="checkbox" id="attHideBots" checked onchange="renderFullAttendanceLeft()" /> ซ่อนบอท</label>
+            <label class="checkbox-label"><input type="checkbox" id="attHideChecked" onchange="renderFullAttendanceLeft()" /> ซ่อนคนที่เช็คแล้ว</label>
+          </div>
+          <div id="fullAttLeftList" class="member-list-scroll" style="max-height:520px;"></div>
+        </div>
+
+        <div class="panel" style="min-height:560px;" ondragover="onBoardDragOver(event)" ondrop="onBoardDrop(event)">
+          <div class="panel-header">
+            <h2 class="panel-title">ตารางเช็คชื่อ (ลากมาวางที่นี่)</h2>
+            <span style="font-size:12px; color:var(--text-sub);">ลากสลับตำแหน่งระหว่างช่องได้</span>
+          </div>
+          <div class="att-slots-scroll" style="max-height:540px; margin-bottom:0;">
+            <table class="slot-table">
+              <tbody id="fullSlotBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: BOT SETTINGS ==================== -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="full-box">
+        <div class="panel-header">
+          <h2 class="panel-title">สถานะบอท Discord ปัจจุบัน</h2>
+          <button class="btn btn-sm" onclick="loadStatus()">อัปเดตสถานะ</button>
+        </div>
+        <div class="status-grid">
+          <div class="metric-card">
+            <div class="metric-label">สถานะการเชื่อมต่อ</div>
+            <div class="metric-val" id="setStatusText">กำลังตรวจสอบ...</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">ชื่อบอท</div>
+            <div class="metric-val" id="setBotTag">-</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">ค่าความหน่วง (Ping)</div>
+            <div class="metric-val" id="setBotPing">-</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">เซิร์ฟเวอร์ที่เข้าร่วม</div>
+            <div class="metric-val" id="setGuildCount">-</div>
+          </div>
+        </div>
+        <div id="setLastError" class="empty-state error" style="display:none; padding:10px; text-align:left; background:rgba(220,38,38,0.08); border-radius:8px; margin-bottom:6px;"></div>
+      </div>
+
+      <div class="full-box">
+        <div class="panel-header">
+          <h2 class="panel-title">ตั้งค่าห้องแจ้งเตือนและค่าเริ่มต้น</h2>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Discord Channel ID สำหรับแจ้งเตือนเริ่มต้น</label>
+            <input type="text" id="cfgChannelId" placeholder="1583464905770532885" />
+          </div>
+          <div class="field">
+            <label>ล็อกเฉพาะ Server ID (เว้นว่าง = เลือกได้ทุกเซิร์ฟเวอร์)</label>
+            <input type="text" id="cfgLockedGuildId" placeholder="เว้นว่างไว้ได้" />
+          </div>
+          <div class="field">
+            <label>ชื่อแบนเนอร์บนหน้าเว็บ (เว้นว่าง = ใช้ชื่อเซิร์ฟเวอร์จริง)</label>
+            <input type="text" id="cfgBannerTitle" placeholder="ARTEMIS DISCORD SERVER" />
+          </div>
+          <div class="field">
+            <label>ชื่อกิจกรรมเริ่มต้น</label>
+            <input type="text" id="cfgDefaultTitle" placeholder="กิจกรรม Airdrop" />
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:14px;">
+          <label>ข้อความแจ้งเตือนเริ่มต้น</label>
+          <input type="text" id="cfgDefaultMsg" placeholder="ได้เวลากิจกรรม Airdrop แล้ว! เตรียมตัวเข้าร่วมได้เลย" />
+        </div>
+        <label class="checkbox-label" style="margin-bottom:18px;">
+          <input type="checkbox" id="cfgDefaultMention" />
+          เปิดแท็ก @everyone เป็นค่าเริ่มต้นเวลาเพิ่มรอบกิจกรรม
+        </label>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-crimson" onclick="saveSettings()">บันทึกการตั้งค่า</button>
+          <button class="btn" onclick="testSettingsChannel()">ทดสอบส่งข้อความเข้าห้องนี้</button>
+        </div>
+        <p style="font-size:12px; color:var(--text-muted); margin-top:16px;">
+          หมายเหตุ: <code>DISCORD_TOKEN</code> ถูกเก็บแยกอย่างปลอดภัยไว้ในไฟล์ <code>.env</code> ฝั่งเซิร์ฟเวอร์เท่านั้น และจะไม่ถูกส่งมาที่หน้าเว็บ กรุณาเปิด <strong>Presence Intent</strong> และ <strong>Server Members Intent</strong> ใน Discord Developer Portal
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: QUICK ADD EVENT -->
+  <div id="eventModal" class="modal-backdrop" onclick="if (event.target === this) closeEventModal()">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>+ เพิ่มเวลากิจกรรม Airdrop</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeEventModal()">✕</button>
+      </div>
+      <div class="field" style="margin-bottom:12px;">
+        <label>ชื่อกิจกรรม</label>
+        <input type="text" id="modalEvtTitle" value="กิจกรรม Airdrop" />
+      </div>
+      <div class="form-grid" style="margin-bottom:12px;">
+        <div class="field">
+          <label>รูปแบบ</label>
+          <select id="modalEvtMode" onchange="toggleModalEventMode()">
+            <option value="daily">ทุกวัน (ระบุเวลา)</option>
+            <option value="once">ครั้งเดียว (วันและเวลา)</option>
+          </select>
+        </div>
+        <div class="field" id="modalDailyWrap">
+          <label>เวลา (24 ชม.)</label>
+          <input type="time" id="modalEvtTime" value="20:00" />
+        </div>
+        <div class="field" id="modalOnceWrap" style="display:none;">
+          <label>วันและเวลา</label>
+          <input type="datetime-local" id="modalEvtDatetime" />
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:12px;">
+        <label>ห้อง Discord (Channel ID)</label>
+        <input type="text" id="modalEvtChannelId" value="1583464905770532885" />
+      </div>
+      <div class="field" style="margin-bottom:12px;">
+        <label>ข้อความแจ้งเตือน</label>
+        <input type="text" id="modalEvtMessage" value="ได้เวลากิจกรรม Airdrop แล้ว! เตรียมตัวเข้าร่วมได้เลย" />
+      </div>
+      <label class="checkbox-label">
+        <input type="checkbox" id="modalEvtMention" checked />
+        แท็ก @everyone
+      </label>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeEventModal()">ยกเลิก</button>
+        <button class="btn btn-crimson" onclick="submitModalEvent()">บันทึกเวลา</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const state = {
+      members: [],
+      events: [],
+      attendanceSlots: Array.from({ length: 15 }, () => null),
+      attendanceTitle: 'เช็คชื่อกิจกรรม Airdrop',
+      currentGuildId: '',
+      guildName: 'ARTEMIS DISCORD SERVER',
+      defaultChannelId: '1583464905770532885',
+      settings: {},
+      dragPayload: null,
+      toastTimer: null,
+      isFileMode: window.location.protocol === 'file:',
+    };
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text == null ? '' : String(text);
+      return div.innerHTML;
+    }
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'toast show' + (isError ? ' error' : '');
+      clearTimeout(state.toastTimer);
+      state.toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+    }
+
+    function pad2(n) {
+      return String(n).padStart(2, '0');
+    }
+
+    function nowTimeShort() {
+      const d = new Date();
+      return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+    }
+
+    function getBangkokNowDateParts() {
+      const formatter = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Bangkok',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false,
+      });
+      const p = {};
+      for (const part of formatter.formatToParts(new Date())) {
+        if (part.type !== 'literal') p[part.type] = part.value;
+      }
+      const hour = p.hour === '24' ? '00' : p.hour;
+      return {
+        year: Number(p.year),
+        month: Number(p.month),
+        day: Number(p.day),
+        hour: Number(hour),
+        minute: Number(p.minute),
+        second: Number(p.second),
+        timeStr: hour + ':' + p.minute + ':' + p.second,
+      };
+    }
+
+    function computeNextEvent() {
+      const enabled = state.events.filter((e) => e.enabled);
+      if (enabled.length === 0) return { event: null, diffSec: null };
+
+      const nowMs = Date.now();
+      const bkk = getBangkokNowDateParts();
+      // UTC timestamp corresponding to a Bangkok local wall time (+07:00)
+      function bkkWallToUtcMs(y, m, d, hh, mm) {
+        return Date.UTC(y, m - 1, d, hh - 7, mm, 0);
+      }
+
+      let best = null;
+      let bestDiff = Infinity;
+
+      for (const ev of enabled) {
+        let targetMs = null;
+        if (ev.mode === 'daily' && /^\d{2}:\d{2}$/.test(ev.time || '')) {
+          const [hh, mm] = ev.time.split(':').map(Number);
+          targetMs = bkkWallToUtcMs(bkk.year, bkk.month, bkk.day, hh, mm);
+          if (targetMs <= nowMs) {
+            targetMs += 24 * 60 * 60 * 1000;
+          }
+        } else if (ev.mode === 'once' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(ev.datetime || '')) {
+          const [datePart, timePart] = ev.datetime.split('T');
+          const [y, m, d] = datePart.split('-').map(Number);
+          const [hh, mm] = timePart.split(':').map(Number);
+          targetMs = bkkWallToUtcMs(y, m, d, hh, mm);
+          if (targetMs <= nowMs) continue;
+        }
+        if (targetMs !== null) {
+          const diff = Math.floor((targetMs - nowMs) / 1000);
+          if (diff >= 0 && diff < bestDiff) {
+            bestDiff = diff;
+            best = ev;
+          }
+        }
+      }
+
+      return { event: best, diffSec: best ? bestDiff : null };
+    }
+
+    function formatCountdown(totalSec) {
+      if (totalSec === null || totalSec < 0) return '--:--:--';
+      const days = Math.floor(totalSec / 86400);
+      const hrs = Math.floor((totalSec % 86400) / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      const hms = pad2(hrs) + ':' + pad2(mins) + ':' + pad2(secs);
+      return days > 0 ? days + 'ว ' + hms : hms;
+    }
+
+    function updateClocks() {
+      const bkk = getBangkokNowDateParts();
+      const fullClockEl = document.getElementById('fullClock');
+      if (fullClockEl) fullClockEl.textContent = bkk.timeStr;
+
+      const { event: nextEv, diffSec } = computeNextEvent();
+      const cdText = formatCountdown(diffSec);
+      const dashCd = document.getElementById('dashCountdown');
+      const fullCd = document.getElementById('fullCountdown');
+      if (dashCd) dashCd.textContent = cdText;
+      if (fullCd) fullCd.textContent = cdText;
+
+      const nextCard = document.getElementById('dashNextEventCard');
+      if (nextCard) {
+        if (nextEv) {
+          const label = nextEv.mode === 'daily'
+            ? '(เวลา ' + nextEv.time + ' น.)'
+            : '(' + nextEv.datetime.replace('T', ' ') + ' น.)';
+          nextCard.innerHTML =
+            '<div class="event-highlight-title">' + escapeHtml(nextEv.title) + ' ' + escapeHtml(label) + '</div>' +
+            '<div class="event-highlight-desc">' + escapeHtml(nextEv.message || '') + '</div>';
+        } else {
+          nextCard.innerHTML =
+            '<div class="event-highlight-title">ยังไม่มีรอบกิจกรรมที่เปิดใช้งาน</div>' +
+            '<div class="event-highlight-desc">กดปุ่ม "+ เพิ่มเวลา" ด้านล่างเพื่อตั้งเวลาประกาศ Airdrop อัตโนมัติ</div>';
+        }
+      }
+    }
+    setInterval(updateClocks, 1000);
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        panel.classList.toggle('active', panel.id === 'tab-' + tabName);
+      });
+      if (tabName === 'events') renderAllEvents();
+      if (tabName === 'attendance') {
+        renderFullAttendanceLeft();
+        renderAllSlots();
+      }
+      if (tabName === 'settings') {
+        loadStatus();
+        loadSettings();
+      }
+    }
+
+    function roleClass(roleName) {
+      const upper = (roleName || '').toUpperCase();
+      if (upper.includes('ADMIN') || upper.includes('OWNER') || upper.includes('HEAD') || upper.includes('LEADER')) {
+        return 'role-admin';
+      }
+      if (upper.includes('MOD') || upper.includes('STAFF')) {
+        return 'role-mod';
+      }
+      return '';
+    }
+
+    function getCheckedIds() {
+      return new Set(state.attendanceSlots.filter(Boolean).map((m) => m.id));
+    }
+
+    function syncChannelDisplay() {
+      const ch = state.defaultChannelId || '1583464905770532885';
+      document.getElementById('statChannel').textContent = '#' + ch;
+      document.getElementById('dashChannelId').textContent = '#' + ch;
+      document.getElementById('evtChannelId').value = ch;
+      document.getElementById('modalEvtChannelId').value = ch;
+    }
+
+    // ==================== INIT & POLLING ====================
+    function setDefaultDatetimeInputs() {
+      const d = new Date(Date.now() + 15 * 60 * 1000);
+      const localIso = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+      document.getElementById('evtDatetime').value = localIso;
+      document.getElementById('modalEvtDatetime').value = localIso;
+    }
+
+    async function init() {
+      setDefaultDatetimeInputs();
+      renderAllSlots();
+      updateClocks();
+
+      if (state.isFileMode) {
+        document.getElementById('fileModeBanner').style.display = 'block';
+        document.getElementById('botStatusPill').className = 'status-pill offline';
+        document.getElementById('botStatusText').textContent = 'ยังไม่ได้รันเซิร์ฟเวอร์';
+        document.getElementById('dashMemberList').innerHTML =
+          '<div class="empty-state">เปิดผ่านคำสั่ง <code>npm start</code> แล้วเข้า <code>http://localhost:3000</code> เพื่อดึงรายชื่อจริงจาก Discord</div>';
+        return;
+      }
+
+      await Promise.all([loadStatus(), loadSettings(), loadEvents()]);
+      await loadGuildsAndMembers();
+      setInterval(loadStatus, 10000);
+    }
+
+    async function loadStatus() {
+      if (state.isFileMode) return;
+      try {
+        const res = await fetch('/api/status');
+        const data = await res.json();
+        const pill = document.getElementById('botStatusPill');
+        const text = document.getElementById('botStatusText');
+
+        if (data.ready) {
+          pill.className = 'status-pill';
+          text.textContent = 'บอทออนไลน์';
+          document.getElementById('setStatusText').textContent = 'ออนไลน์พร้อมใช้งาน';
+        } else {
+          pill.className = 'status-pill connecting';
+          text.textContent = 'กำลังเชื่อมต่อ';
+          document.getElementById('setStatusText').textContent = 'กำลังเชื่อมต่อ / ออฟไลน์';
+        }
+
+        document.getElementById('setBotTag').textContent = data.botTag || '-';
+        document.getElementById('setBotPing').textContent = data.ping !== null ? data.ping + ' ms' : '-';
+        document.getElementById('setGuildCount').textContent = data.guildCount + ' เซิร์ฟเวอร์';
+
+        if (data.announceChannelId) {
+          state.defaultChannelId = data.announceChannelId;
+          syncChannelDisplay();
+        }
+
+        const errEl = document.getElementById('setLastError');
+        if (data.lastError) {
+          errEl.style.display = 'block';
+          errEl.textContent = 'ข้อผิดพลาดล่าสุด: ' + data.lastError;
+        } else {
+          errEl.style.display = 'none';
+        }
+      } catch {
+        const pill = document.getElementById('botStatusPill');
+        pill.className = 'status-pill offline';
+        document.getElementById('botStatusText').textContent = 'ออฟไลน์';
+      }
+    }
+
+    async function loadSettings() {
+      if (state.isFileMode) return;
+      try {
+        const res = await fetch('/api/settings');
+        const data = await res.json();
+        if (!res.ok) return;
+
+        state.settings = data;
+        state.defaultChannelId = data.announceChannelId || '1583464905770532885';
+        syncChannelDisplay();
+
+        document.getElementById('cfgChannelId').value = data.announceChannelId || '';
+        document.getElementById('cfgLockedGuildId').value = data.lockedGuildId || '';
+        document.getElementById('cfgBannerTitle').value = data.portalBannerTitle || '';
+        document.getElementById('cfgDefaultTitle').value = data.defaultEventTitle || 'กิจกรรม Airdrop';
+        document.getElementById('cfgDefaultMsg').value = data.defaultEventMessage || '';
+        document.getElementById('cfgDefaultMention').checked = Boolean(data.defaultMentionEveryone);
+        document.getElementById('dashMentionEveryone').checked = Boolean(data.defaultMentionEveryone);
+        document.getElementById('evtMentionEveryone').checked = Boolean(data.defaultMentionEveryone);
+        document.getElementById('modalEvtMention').checked = Boolean(data.defaultMentionEveryone);
+
+        if (data.portalBannerTitle) {
+          document.getElementById('bannerServerName').textContent = data.portalBannerTitle;
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function saveSettings() {
+      const payload = {
+        announceChannelId: document.getElementById('cfgChannelId').value.trim(),
+        lockedGuildId: document.getElementById('cfgLockedGuildId').value.trim(),
+        portalBannerTitle: document.getElementById('cfgBannerTitle').value.trim(),
+        defaultEventTitle: document.getElementById('cfgDefaultTitle').value.trim(),
+        defaultEventMessage: document.getElementById('cfgDefaultMsg').value.trim(),
+        defaultMentionEveryone: document.getElementById('cfgDefaultMention').checked,
+      };
+      try {
+        const res = await fetch('/api/settings', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'บันทึกไม่สำเร็จ');
+        state.defaultChannelId = payload.announceChannelId;
+        state.settings = data.settings;
+        syncChannelDisplay();
+        if (payload.portalBannerTitle) {
+          document.getElementById('bannerServerName').textContent = payload.portalBannerTitle;
+        } else {
+          document.getElementById('bannerServerName').textContent = state.guildName;
+        }
+        showToast('บันทึกการตั้งค่าบอทเรียบร้อยแล้ว');
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function syncDefaultMention() {
+      const checked = document.getElementById('dashMentionEveryone').checked;
+      document.getElementById('evtMentionEveryone').checked = checked;
+      document.getElementById('modalEvtMention').checked = checked;
+      if (state.isFileMode) return;
+      try {
+        await fetch('/api/settings', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ defaultMentionEveryone: checked }),
+        });
+      } catch {}
+    }
+
+    async function testSettingsChannel() {
+      const channelId = document.getElementById('cfgChannelId').value.trim() || state.defaultChannelId;
+      try {
+        const res = await fetch('/api/settings/test-channel', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ channelId }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'ส่งทดสอบไม่สำเร็จ');
+        showToast(data.message);
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    // ==================== GUILDS & MEMBERS ====================
+    async function loadGuildsAndMembers() {
+      const list = document.getElementById('dashMemberList');
+      try {
+        const res = await fetch('/api/guilds');
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'โหลดรายชื่อเซิร์ฟเวอร์ไม่สำเร็จ');
+
+        if (!data.guilds || data.guilds.length === 0) {
+          list.innerHTML = '<div class="empty-state error">ยังไม่พบเซิร์ฟเวอร์ กรุณาเชิญบอทเข้าเซิร์ฟเวอร์ Discord ก่อน</div>';
+          return;
+        }
+
+        const select = document.getElementById('guildSelect');
+        select.innerHTML = data.guilds
+          .map((g) => '<option value="' + escapeHtml(g.id) + '">' + escapeHtml(g.name) + ' (' + g.memberCount + ')</option>')
+          .join('');
+        select.style.display = !data.locked && data.guilds.length > 1 ? 'inline-block' : 'none';
+
+        state.currentGuildId = data.guilds[0].id;
+        await Promise.all([loadMembers(false), loadAttendance()]);
+      } catch (err) {
+        list.innerHTML = '<div class="empty-state error">' + escapeHtml(err.message) + '</div>';
+      }
+    }
+
+    async function onGuildChange() {
+      state.currentGuildId = document.getElementById('guildSelect').value;
+      await Promise.all([loadMembers(false), loadAttendance()]);
+    }
+
+    async function loadMembers(force = false) {
+      if (state.isFileMode) return;
+      const btn = document.getElementById('refreshMembersBtn');
+      const list = document.getElementById('dashMemberList');
+      btn.disabled = true;
+      btn.classList.add('spin');
+
+      try {
+        const params = new URLSearchParams();
+        if (state.currentGuildId) params.set('guildId', state.currentGuildId);
+        if (force) params.set('force', 'true');
+
+        const res = await fetch('/api/members?' + params.toString());
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'ดึงรายชื่อสมาชิกไม่สำเร็จ');
+
+        state.guildName = data.guildName;
+        if (!state.settings.portalBannerTitle) {
+          document.getElementById('bannerServerName').textContent = data.guildName;
+        }
+        document.getElementById('bannerServerId').textContent = data.guildId;
+        document.getElementById('statOnline').textContent = Number(data.onlineCount).toLocaleString('th-TH');
+        document.getElementById('statTotal').textContent = Number(data.totalMembers).toLocaleString('th-TH');
+        document.getElementById('statBots').textContent = Number(data.botCount).toLocaleString('th-TH');
+
+        state.members = data.members || [];
+        renderDashboardMembers();
+        renderFullAttendanceLeft();
+        if (force) showToast('อัปเดตรายชื่อสมาชิกแล้ว (' + state.members.length + ' คน)');
+      } catch (err) {
+        list.innerHTML = '<div class="empty-state error">' + escapeHtml(err.message) + '</div>';
+        if (force) showToast(err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('spin');
+      }
+    }
+
+    function buildMemberCardHtml(member, isChecked) {
+      const topRole = member.roles && member.roles.length > 0 ? member.roles[0] : null;
+      const roleName = topRole ? topRole.name : (member.bot ? 'BOT' : 'MEMBER');
+      const customCls = roleClass(roleName);
+      const customStyle = (!customCls && topRole && topRole.color)
+        ? ' style="color:' + escapeHtml(topRole.color) + '; border-color:' + escapeHtml(topRole.color) + '66; background:' + escapeHtml(topRole.color) + '1f;"'
+        : '';
+
+      return (
+        '<div class="member-card' + (isChecked ? ' is-checked' : '') + '"' +
+        ' draggable="true" data-member-id="' + escapeHtml(member.id) + '"' +
+        ' ondragstart="onMemberDragStart(event, this.dataset.memberId)">' +
+          '<div class="avatar-wrap">' +
+            '<img src="' + escapeHtml(member.avatar) + '" alt="" loading="lazy" />' +
+            '<span class="member-status-dot ' + escapeHtml(member.status) + '"></span>' +
+          '</div>' +
+          '<div class="member-meta">' +
+            '<div class="member-name-row">' +
+              '<span class="member-name">' + escapeHtml(member.displayName) + '</span>' +
+              (member.bot ? '<span class="bot-chip">BOT</span>' : '') +
+            '</div>' +
+            '<div class="member-username">@' + escapeHtml(member.username) + '</div>' +
+          '</div>' +
+          '<div class="member-right">' +
+            '<span class="role-badge ' + customCls + '"' + customStyle + '>' + escapeHtml(roleName) + '</span>' +
+            (isChecked
+              ? '<span class="quick-checked-icon" title="เช็คชื่อแล้ว">✓</span>'
+              : '<button class="quick-add-btn" data-member-id="' + escapeHtml(member.id) + '" title="เช็คชื่อด่วน" onclick="event.stopPropagation(); quickCheckIn(this.dataset.memberId)">+</button>') +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    function renderDashboardMembers() {
+      const container = document.getElementById('dashMemberList');
+      const kw = document.getElementById('dashSearch').value.trim().toLowerCase();
+      const type = document.getElementById('dashTypeFilter').value;
+      const status = document.getElementById('dashStatusFilter').value;
+      const checkedIds = getCheckedIds();
+
+      const filtered = state.members.filter((m) => {
+        if (type === 'human' && m.bot) return false;
+        if (type === 'bot' && !m.bot) return false;
+        if (status === 'online' && m.status === 'offline') return false;
+        if (status === 'offline' && m.status !== 'offline') return false;
+        if (kw) {
+          const hit =
+            m.displayName.toLowerCase().includes(kw) ||
+            m.username.toLowerCase().includes(kw) ||
+            (m.roles || []).some((r) => r.name.toLowerCase().includes(kw));
+          if (!hit) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="empty-state">ไม่พบสมาชิกที่ตรงกับเงื่อนไข</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map((m) => buildMemberCardHtml(m, checkedIds.has(m.id))).join('');
+    }
+
+    // ==================== EVENTS (AIRDROP) ====================
+    async function loadEvents() {
+      if (state.isFileMode) return;
+      try {
+        const res = await fetch('/api/events');
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'โหลดเวลากิจกรรมไม่สำเร็จ');
+        state.events = data.events || [];
+        if (data.defaultChannelId) {
+          state.defaultChannelId = data.defaultChannelId;
+          syncChannelDisplay();
+        }
+        renderAllEvents();
+        updateClocks();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    function openAddEventModal() {
+      document.getElementById('modalEvtTitle').value = state.settings.defaultEventTitle || 'กิจกรรม Airdrop';
+      document.getElementById('modalEvtMessage').value = state.settings.defaultEventMessage || 'ได้เวลากิจกรรม Airdrop แล้ว! เตรียมตัวเข้าร่วมได้เลย';
+      document.getElementById('modalEvtChannelId').value = state.defaultChannelId;
+      document.getElementById('modalEvtMention').checked = document.getElementById('dashMentionEveryone').checked;
+      document.getElementById('eventModal').classList.add('open');
+    }
+
+    function closeEventModal() {
+      document.getElementById('eventModal').classList.remove('open');
+    }
+
+    function toggleModalEventMode() {
+      const mode = document.getElementById('modalEvtMode').value;
+      document.getElementById('modalDailyWrap').style.display = mode === 'daily' ? 'block' : 'none';
+      document.getElementById('modalOnceWrap').style.display = mode === 'once' ? 'block' : 'none';
+    }
+
+    function toggleInlineEventMode() {
+      const mode = document.getElementById('evtMode').value;
+      document.getElementById('evtDailyWrap').style.display = mode === 'daily' ? 'block' : 'none';
+      document.getElementById('evtOnceWrap').style.display = mode === 'once' ? 'block' : 'none';
+    }
+
+    async function createEvent(payload) {
+      const res = await fetch('/api/events', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'เพิ่มเวลาไม่สำเร็จ');
+      state.events.push(data.event);
+      renderAllEvents();
+      updateClocks();
+      showToast('เพิ่มเวลากิจกรรมเรียบร้อยแล้ว');
+    }
+
+    async function submitModalEvent() {
+      try {
+        await createEvent({
+          title: document.getElementById('modalEvtTitle').value.trim(),
+          mode: document.getElementById('modalEvtMode').value,
+          time: document.getElementById('modalEvtTime').value,
+          datetime: document.getElementById('modalEvtDatetime').value,
+          channelId: document.getElementById('modalEvtChannelId').value.trim(),
+          message: document.getElementById('modalEvtMessage').value.trim(),
+          mentionEveryone: document.getElementById('modalEvtMention').checked,
+        });
+        closeEventModal();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function submitInlineEvent() {
+      try {
+        await createEvent({
+          title: document.getElementById('evtTitle').value.trim(),
+          mode: document.getElementById('evtMode').value,
+          time: document.getElementById('evtTime').value,
+          datetime: document.getElementById('evtDatetime').value,
+          channelId: document.getElementById('evtChannelId').value.trim(),
+          message: document.getElementById('evtMessage').value.trim(),
+          mentionEveryone: document.getElementById('evtMentionEveryone').checked,
+        });
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function toggleEventEnabled(id, nextState) {
+      try {
+        const res = await fetch('/api/events/' + encodeURIComponent(id), {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ enabled: nextState }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'อัปเดตไม่สำเร็จ');
+        const idx = state.events.findIndex((e) => e.id === id);
+        if (idx !== -1) state.events[idx] = data.event;
+        renderAllEvents();
+        updateClocks();
+        showToast(nextState ? 'เปิดการแจ้งเตือนแล้ว' : 'ปิดการแจ้งเตือนชั่วคราวแล้ว');
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function deleteEvent(id) {
+      try {
+        const res = await fetch('/api/events/' + encodeURIComponent(id), { method: 'DELETE' });
+        if (!res.ok) throw new Error('ลบรายการไม่สำเร็จ');
+        state.events = state.events.filter((e) => e.id !== id);
+        renderAllEvents();
+        updateClocks();
+        showToast('ลบเวลากิจกรรมแล้ว');
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function testEventById(id) {
+      try {
+        const res = await fetch('/api/events/' + encodeURIComponent(id) + '/test', { method: 'POST' });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'ส่งทดสอบไม่สำเร็จ');
+        showToast(data.message);
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function testNextOrDefaultEvent() {
+      if (state.isFileMode) {
+        showToast('กรุณารัน npm start ก่อนใช้งานส่งทดสอบ', true);
+        return;
+      }
+      const { event: nextEv } = computeNextEvent();
+      if (nextEv) {
+        await testEventById(nextEv.id);
+        return;
+      }
+      try {
+        const res = await fetch('/api/events/test-default', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            channelId: state.defaultChannelId,
+            title: state.settings.defaultEventTitle || 'กิจกรรม Airdrop',
+            message: state.settings.defaultEventMessage,
+            mentionEveryone: document.getElementById('dashMentionEveryone').checked,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'ส่งทดสอบไม่สำเร็จ');
+        showToast(data.message);
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    function renderAllEvents() {
+      const sorted = [...state.events].sort((a, b) => {
+        const ka = a.mode === 'daily' ? a.time : a.datetime;
+        const kb = b.mode === 'daily' ? b.time : b.datetime;
+        return ka.localeCompare(kb);
+      });
+
+      // Dashboard mini list
+      const mini = document.getElementById('dashEventMiniList');
+      if (sorted.length === 0) {
+        mini.innerHTML = '<div class="empty-state" style="padding:18px 8px;">ยังไม่มีรายการเวลาที่ตั้งไว้</div>';
+      } else {
+        mini.innerHTML = sorted
+          .map((ev) => {
+            const timeLabel = ev.mode === 'daily' ? ev.time + ' น.' : ev.datetime.replace('T', ' ');
+            const modeLabel = ev.mode === 'daily' ? 'ทุกวัน' : 'ครั้งเดียว';
+            return (
+              '<div class="event-mini-item' + (ev.enabled ? '' : ' disabled') + '">' +
+                '<span class="event-mini-time">' + escapeHtml(timeLabel) + '</span>' +
+                '<div class="event-mini-info">' +
+                  '<div class="event-mini-name">' + escapeHtml(ev.title) + '</div>' +
+                  '<div class="event-mini-sub">' + modeLabel + (ev.mentionEveryone ? ' • @everyone' : '') + '</div>' +
+                '</div>' +
+                '<button class="btn btn-ghost btn-sm" data-id="' + escapeHtml(ev.id) + '" data-next="' + (!ev.enabled) + '" title="เปิด/ปิด" onclick="toggleEventEnabled(this.dataset.id, this.dataset.next === \'true\')">' +
+                  (ev.enabled ? 'พัก' : 'เปิด') +
+                '</button>' +
+                '<button class="slot-remove-btn" data-id="' + escapeHtml(ev.id) + '" title="ลบ" onclick="deleteEvent(this.dataset.id)">✕</button>' +
+              '</div>'
+            );
+          })
+          .join('');
+      }
+
+      // Full events tab
+      document.getElementById('fullEventCount').textContent = sorted.length;
+      const fullList = document.getElementById('fullEventList');
+      if (sorted.length === 0) {
+        fullList.innerHTML = '<div class="empty-state">ยังไม่มีรายการเวลากิจกรรม กด "+ เพิ่มเวลา" ด้านบนเพื่อเริ่มต้น</div>';
+      } else {
+        fullList.innerHTML = sorted
+          .map((ev) => {
+            const timeLabel = ev.mode === 'daily' ? ev.time + ' น.' : ev.datetime.replace('T', ' ');
+            const modeLabel = ev.mode === 'daily' ? 'ทุกวัน' : 'ครั้งเดียว';
+            const lastSent = ev.lastSentAt
+              ? ' • ล่าสุด: ' + new Date(ev.lastSentAt).toLocaleString('th-TH')
+              : '';
+            return (
+              '<div class="event-row-full' + (ev.enabled ? '' : ' disabled') + '">' +
+                '<div class="time-pill-lg">' + escapeHtml(timeLabel) + '</div>' +
+                '<div style="flex:1; min-width:220px;">' +
+                  '<div style="font-weight:700; font-size:15px;">' + escapeHtml(ev.title) +
+                    ' <span style="font-size:12px; font-weight:500; color:' + (ev.enabled ? '#4ade80' : '#9ca3af') + ';">(' + (ev.enabled ? 'เปิดใช้งาน' : 'ปิดอยู่') + ' • ' + modeLabel + ')</span>' +
+                  '</div>' +
+                  '<div style="font-size:12.5px; color:var(--text-sub); margin-top:3px;">ห้อง #' + escapeHtml(ev.channelId) + (ev.mentionEveryone ? ' • @everyone' : '') + ' • "' + escapeHtml(ev.message) + '"' + escapeHtml(lastSent) + '</div>' +
+                '</div>' +
+                '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+                  '<button class="btn btn-sm" data-id="' + escapeHtml(ev.id) + '" onclick="testEventById(this.dataset.id)">ทดสอบส่ง</button>' +
+                  '<button class="btn btn-sm ' + (ev.enabled ? '' : 'btn-success') + '" data-id="' + escapeHtml(ev.id) + '" data-next="' + (!ev.enabled) + '" onclick="toggleEventEnabled(this.dataset.id, this.dataset.next === \'true\')">' +
+                    (ev.enabled ? 'ปิดชั่วคราว' : 'เปิดใช้งาน') +
+                  '</button>' +
+                  '<button class="btn btn-crimson btn-sm" data-id="' + escapeHtml(ev.id) + '" onclick="deleteEvent(this.dataset.id)">ลบ</button>' +
+                '</div>' +
+              '</div>'
+            );
+          })
+          .join('');
+      }
+    }
+
+    // ==================== ATTENDANCE (DRAG & DROP) ====================
+    async function loadAttendance() {
+      if (state.isFileMode) return;
+      try {
+        const res = await fetch('/api/attendance?guildId=' + encodeURIComponent(state.currentGuildId || 'default'));
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'โหลดข้อมูลเช็คชื่อไม่สำเร็จ');
+
+        state.attendanceTitle = data.title || 'เช็คชื่อกิจกรรม Airdrop';
+        document.getElementById('attTitle').value = state.attendanceTitle;
+        state.attendanceSlots = Array.isArray(data.slots) && data.slots.length > 0
+          ? data.slots
+          : Array.from({ length: 15 }, () => null);
+
+        renderAllSlots();
+        renderDashboardMembers();
+        renderFullAttendanceLeft();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function saveAttendance() {
+      const titleInput = document.getElementById('attTitle');
+      if (titleInput) state.attendanceTitle = titleInput.value.trim() || 'เช็คชื่อกิจกรรม Airdrop';
+      if (state.isFileMode) return;
+      try {
+        await fetch('/api/attendance', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            guildId: state.currentGuildId || 'default',
+            title: state.attendanceTitle,
+            slots: state.attendanceSlots,
+          }),
+        });
+      } catch {
+        showToast('บันทึกข้อมูลเช็คชื่อไม่สำเร็จ', true);
+      }
+    }
+
+    function buildSlotRowsHtml() {
+      return state.attendanceSlots
+        .map((member, index) => {
+          if (!member) {
+            return (
+              '<tr class="slot-row" data-slot="' + index + '"' +
+              ' ondragover="onSlotDragOver(event)" ondragleave="onSlotDragLeave(event)" ondrop="onSlotDrop(event, ' + index + ')">' +
+                '<td class="slot-num-cell">' + (index + 1) + '</td>' +
+                '<td colspan="3" class="slot-empty-text">— ช่องว่าง (ลากชื่อมาวางที่นี่) —</td>' +
+              '</tr>'
+            );
+          }
+          return (
+            '<tr class="slot-row slot-filled" draggable="true" data-slot="' + index + '"' +
+            ' ondragstart="onSlotDragStart(event, ' + index + ')"' +
+            ' ondragover="onSlotDragOver(event)" ondragleave="onSlotDragLeave(event)" ondrop="onSlotDrop(event, ' + index + ')">' +
+              '<td class="slot-num-cell">' + (index + 1) + '</td>' +
+              '<td>' +
+                '<span class="slot-filled-name">' + escapeHtml(member.displayName) + '</span> ' +
+                '<span class="slot-filled-user">(@' + escapeHtml(member.username) + ')</span>' +
+              '</td>' +
+              '<td class="slot-time-cell">' + escapeHtml(member.checkedAt || '-') + '</td>' +
+              '<td class="slot-del-cell"><button class="slot-remove-btn" title="นำออก" onclick="removeFromSlot(' + index + ')">✕</button></td>' +
+            '</tr>'
+          );
+        })
+        .join('');
+    }
+
+    function renderAllSlots() {
+      const html = buildSlotRowsHtml();
+      const count = state.attendanceSlots.filter(Boolean).length;
+      const total = state.attendanceSlots.length;
+
+      document.getElementById('dashSlotBody').innerHTML = html;
+      document.getElementById('fullSlotBody').innerHTML = html;
+      document.getElementById('dashAttCount').textContent = count;
+      document.getElementById('dashAttTotal').textContent = total;
+      document.getElementById('fullAttCount').textContent = count;
+      document.getElementById('fullAttTotal').textContent = total;
+    }
+
+    function renderFullAttendanceLeft() {
+      const list = document.getElementById('fullAttLeftList');
+      const kw = document.getElementById('attSearch').value.trim().toLowerCase();
+      const hideBots = document.getElementById('attHideBots').checked;
+      const hideChecked = document.getElementById('attHideChecked').checked;
+      const checkedIds = getCheckedIds();
+
+      const filtered = state.members.filter((m) => {
+        if (hideBots && m.bot) return false;
+        if (hideChecked && checkedIds.has(m.id)) return false;
+        if (kw) {
+          const hit = m.displayName.toLowerCase().includes(kw) || m.username.toLowerCase().includes(kw);
+          if (!hit) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('fullLeftCount').textContent = filtered.length + ' คน';
+      if (filtered.length === 0) {
+        list.innerHTML = '<div class="empty-state">ไม่พบรายชื่อสมาชิก</div>';
+        return;
+      }
+      list.innerHTML = filtered.map((m) => buildMemberCardHtml(m, checkedIds.has(m.id))).join('');
+    }
+
+    function onMemberDragStart(event, memberId) {
+      const member = state.members.find((m) => m.id === memberId);
+      if (!member) return;
+      state.dragPayload = { source: 'left', member };
+      event.dataTransfer.effectAllowed = 'copyMove';
+      event.dataTransfer.setData('text/plain', memberId);
+    }
+
+    function onSlotDragStart(event, fromSlot) {
+      const member = state.attendanceSlots[fromSlot];
+      if (!member) return;
+      state.dragPayload = { source: 'right', fromSlot, member };
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', String(fromSlot));
+    }
+
+    function onSlotDragOver(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      event.currentTarget.classList.add('drag-over');
+    }
+
+    function onSlotDragLeave(event) {
+      event.currentTarget.classList.remove('drag-over');
+    }
+
+    function onSlotDrop(event, targetSlot) {
+      event.preventDefault();
+      event.stopPropagation();
+      event.currentTarget.classList.remove('drag-over');
+      if (!state.dragPayload) return;
+
+      if (state.dragPayload.source === 'left') {
+        assignMemberToSlot(state.dragPayload.member, targetSlot);
+      } else if (state.dragPayload.source === 'right') {
+        const fromSlot = state.dragPayload.fromSlot;
+        if (fromSlot !== targetSlot) {
+          const temp = state.attendanceSlots[targetSlot];
+          state.attendanceSlots[targetSlot] = state.attendanceSlots[fromSlot];
+          state.attendanceSlots[fromSlot] = temp;
+          renderAllSlots();
+          saveAttendance();
+        }
+      }
+      state.dragPayload = null;
+    }
+
+    function onBoardDragOver(event) {
+      event.preventDefault();
+    }
+
+    function onBoardDrop(event) {
+      event.preventDefault();
+      if (!state.dragPayload || state.dragPayload.source !== 'left') return;
+      quickCheckIn(state.dragPayload.member.id);
+      state.dragPayload = null;
+    }
+
+    function assignMemberToSlot(member, slotIndex) {
+      const existing = state.attendanceSlots.findIndex((s) => s && s.id === member.id);
+      if (existing !== -1) {
+        showToast(member.displayName + ' เช็คชื่อไว้แล้วในช่อง #' + (existing + 1), true);
+        return;
+      }
+
+      if (state.attendanceSlots[slotIndex] !== null) {
+        const freeIdx = state.attendanceSlots.findIndex((s) => s === null);
+        if (freeIdx !== -1) {
+          slotIndex = freeIdx;
+        } else {
+          state.attendanceSlots.push(null);
+          slotIndex = state.attendanceSlots.length - 1;
+        }
+      }
+
+      state.attendanceSlots[slotIndex] = {
+        id: member.id,
+        displayName: member.displayName,
+        username: member.username,
+        avatar: member.avatar,
+        checkedAt: nowTimeShort(),
+      };
+
+      renderAllSlots();
+      renderDashboardMembers();
+      renderFullAttendanceLeft();
+      saveAttendance();
+      showToast('เช็คชื่อ ' + member.displayName + ' ในช่อง #' + (slotIndex + 1));
+    }
+
+    function quickCheckIn(memberId) {
+      const member = state.members.find((m) => m.id === memberId);
+      if (!member) return;
+      let freeIdx = state.attendanceSlots.findIndex((s) => s === null);
+      if (freeIdx === -1) {
+        state.attendanceSlots.push(null);
+        freeIdx = state.attendanceSlots.length - 1;
+      }
+      assignMemberToSlot(member, freeIdx);
+    }
+
+    function removeFromSlot(slotIndex) {
+      const removed = state.attendanceSlots[slotIndex];
+      state.attendanceSlots[slotIndex] = null;
+      renderAllSlots();
+      renderDashboardMembers();
+      renderFullAttendanceLeft();
+      saveAttendance();
+      if (removed) showToast('นำ ' + removed.displayName + ' ออกจากตารางแล้ว');
+    }
+
+    function addEmptySlots(count) {
+      for (let i = 0; i < count; i++) state.attendanceSlots.push(null);
+      renderAllSlots();
+      saveAttendance();
+      showToast('เพิ่มช่องว่างอีก ' + count + ' ช่องแล้ว');
+    }
+
+    function clearAttendance() {
+      if (!confirm('ต้องการล้างรายชื่อที่เช็คชื่อทั้งหมดหรือไม่?')) return;
+      state.attendanceSlots = state.attendanceSlots.map(() => null);
+      renderAllSlots();
+      renderDashboardMembers();
+      renderFullAttendanceLeft();
+      saveAttendance();
+      showToast('ล้างตารางเช็คชื่อเรียบร้อยแล้ว');
+    }
+
+    async function copyAttendanceList() {
+      const lines = [];
+      state.attendanceSlots.forEach((m, i) => {
+        if (m) lines.push((i + 1) + '. ' + m.displayName + ' (@' + m.username + ') - ' + (m.checkedAt || '-'));
+      });
+      if (lines.length === 0) {
+        showToast('ยังไม่มีรายชื่อให้คัดลอก', true);
+        return;
+      }
+      const text = state.attendanceTitle + ' (รวม ' + lines.length + ' คน)\n' + lines.join('\n');
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('คัดลอกรายชื่อ ' + lines.length + ' คนแล้ว');
+      } catch {
+        showToast('ไม่สามารถคัดลอกอัตโนมัติได้', true);
+      }
+    }
+
+    async function sendAttendanceToDiscord() {
+      if (state.isFileMode) {
+        showToast('กรุณารัน npm start ก่อนส่งสรุปเข้า Discord', true);
+        return;
+      }
+      try {
+        const res = await fetch('/api/attendance/send-discord', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            guildId: state.currentGuildId || 'default',
+            channelId: state.defaultChannelId,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'ส่งสรุปไม่สำเร็จ');
+        showToast(data.message);
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
